@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NutriConecta — Aplicativo Web HTML</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app-shell">
+  <div class="topbar">
+    <div class="brand"><div class="logo">🌿</div><div>NutriConecta <span class="badge">Aplicativo Web</span></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" onclick="openTestGuide()">Como usar</button><button class="btn ghost" onclick="resetDemo()">Apagar meus dados</button></div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" data-target="home" onclick="go('home',this)">🏠 Início</button>
+      <button class="nav-btn" data-target="eat" onclick="go('eat',this)">🍽️ O que comer?</button>
+      <button class="nav-btn" data-target="checkin" onclick="go('checkin',this)">➕ Check-in</button>
+      <button class="nav-btn" data-target="journey" onclick="go('journey',this)">📊 Minha jornada</button>
+      <button class="nav-btn" data-target="psyMap" onclick="go('psyMap',this);renderPsyMap()">🧭 Mapa psiconutricional</button>
+      <button class="nav-btn" data-target="neuro" onclick="go('neuro',this);renderNeuroExplorer()">🧬 Neuro-nutrição</button>
+      <button class="nav-btn" data-target="library" onclick="go('library',this)">🧠 Psiconutrição</button>
+      <button class="nav-btn" data-target="profile" onclick="go('profile',this)">👤 Perfil</button>
+      <button class="nav-btn" data-target="testerFeedback" onclick="go('testerFeedback',this);renderTestChecklist()">💬 Feedback</button>
+      <div class="nav-sep"></div>
+      <small><strong>Protótipo funcional.</strong><br>Seus registros ficam neste navegador. As sugestões são educativas e não substituem nutricionista, psicólogo ou médico.</small>
+    </aside>
+
+    <main class="main">
+
+      <!-- HOME -->
+      <section id="home" class="screen active">
+        <div class="hero">
+          <h1 id="testerGreeting">Olá 👋</h1>
+          <p>O NutriConecta conecta alimentação, rotina, comportamento e educação em psiconutrição para apoiar escolhas alimentares factíveis no cotidiano.</p>
+        </div>
+
+        <div class="card test-card" style="margin-top:16px">
+          <div class="section-title" style="margin:0 0 10px"><h2>🚀 Comece por aqui</h2><button class="btn ghost" onclick="openTestGuide()">Como usar</button></div>
+          <p class="notice">Complete o perfil, faça um check-in e peça uma recomendação. Você pode editar os registros posteriormente.</p>
+          <div id="testChecklist" class="test-checklist"></div>
+          <div class="edit-row"><button class="btn secondary" onclick="go('profile')">1. Ajustar perfil</button><button class="btn secondary" onclick="go('checkin')">2. Fazer check-in</button><button class="btn" onclick="go('testerFeedback');renderTestChecklist()">Avaliar experiência</button></div>
+        </div>
+
+        <div class="section-title"><h2>Como você está agora?</h2><button class="btn secondary" onclick="go('checkin')">Fazer check-in</button></div>
+        <div class="card">
+          <div class="mood-row" id="homeMoods">
+            <button class="mood" data-mood="Tranquilo"><span class="emoji">😌</span>Tranquilo</button>
+            <button class="mood" data-mood="Tenso"><span class="emoji">😟</span>Tenso</button>
+            <button class="mood" data-mood="Estressado"><span class="emoji">😫</span>Estressado</button>
+            <button class="mood" data-mood="Cansado"><span class="emoji">😴</span>Cansado</button>
+            <button class="mood" data-mood="Concentrar"><span class="emoji">🧠</span>Concentrar</button>
+            <button class="mood" data-mood="Vontade de doce"><span class="emoji">🍫</span>Doce</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>🎓 Próximo compromisso</h3>
+            <p class="muted">Aula • 19:00–21:30</p>
+            <div class="callout">Você tem uma janela livre agora. Quer organizar algo simples antes da aula?</div>
+            <div style="margin-top:14px"><button class="btn" onclick="go('eat')">Ver opções</button></div>
+          </div>
+          <div class="card">
+            <h3>🍽️ Sugestão para agora</h3>
+            <p><strong>Sanduíche de ovo + fruta</strong></p>
+            <div class="tags"><span class="pill">⏱ 7 min</span><span class="pill">💰 Econômico</span><span class="pill">🎒 Portátil</span></div>
+            <button class="btn secondary" onclick="showReco('sandwich')">Ver detalhes</button>
+          </div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:16px">
+          <div class="card">
+            <div class="kpi"><div><div class="muted">Hidratação hoje</div><strong id="homeHydrationValue">4/6</strong><div id="homeHydrationMl" class="hydration-meta">1.000 mL registrados</div></div><div>💧</div></div>
+            <div class="edit-row"><button class="mini-btn" onclick="changeHydration(-1)" aria-label="Diminuir hidratação">−</button><button class="mini-btn" onclick="changeHydration(1)" aria-label="Aumentar hidratação">+</button><button class="btn ghost" onclick="openHydrationEditor()">Editar</button></div>
+          </div>
+          <div class="card kpi"><div><div class="muted">Check-ins</div><strong id="homeCheckinCount">0</strong><div class="hydration-meta">registros salvos</div></div><div>✅</div></div>
+          <div class="card kpi"><div><div class="muted">Sugestões usadas</div><strong>8</strong></div><div>🌱</div></div>
+        </div>
+
+        <div class="section-title"><h2>Seu mapa psiconutricional</h2><button class="btn secondary" onclick="go('psyMap');renderPsyMap()">Abrir mapa</button></div>
+        <div class="card">
+          <div class="profile-summary">
+            <div class="mini-stat"><span class="muted">Rotina alimentar</span><strong id="homeMapRoutine">Observar</strong></div>
+            <div class="mini-stat"><span class="muted">Sono & energia</span><strong id="homeMapSleep">Observar</strong></div>
+            <div class="mini-stat"><span class="muted">Comer emocional</span><strong id="homeMapEmotion">Contextual</strong></div>
+            <div class="mini-stat"><span class="muted">Acesso & praticidade</span><strong id="homeMapAccess">Estável</strong></div>
+          </div>
+          <p class="notice" style="margin-bottom:0">O mapa organiza informações autorrelatadas em dimensões separadas. Ele não gera diagnóstico, nota de saúde mental ou classificação clínica.</p>
+        </div>
+
+        <div class="section-title"><h2>Para você</h2></div>
+        <div class="grid grid-2">
+          <div class="card library-card"><div class="library-icon">😴</div><div><h3>Sono e comportamento alimentar</h3><p class="muted">Como noites curtas podem se relacionar às escolhas alimentares do dia seguinte.</p><button class="btn ghost" onclick="openArticle('sono')">Ler em 3 min</button></div></div>
+          <div class="card library-card"><div class="library-icon">☕</div><div><h3>Cafeína e sensação de ansiedade</h3><p class="muted">O efeito varia entre pessoas, dose e horário de consumo.</p><button class="btn ghost" onclick="openArticle('cafeina')">Ler em 4 min</button></div></div>
+        </div>
+        <div class="section-title"><h2>Dicas para o seu contexto</h2></div>
+        <div class="tip-grid">
+          <div class="tip"><strong>💧 Hidratação primeiro</strong><br><span class="muted">Antes de interpretar cansaço como fome, confira há quanto tempo você não bebe água.</span></div>
+          <div class="tip"><strong>🧠 Observe, não julgue</strong><br><span class="muted">Vontade de doce em dias de estresse pode acontecer. O app ajuda a observar o padrão, sem classificar a escolha como “certa” ou “errada”.</span></div>
+          <div class="tip"><strong>⏱ Antecipe dias longos</strong><br><span class="muted">Se houver mais de 4–5 horas entre compromissos, vale planejar uma opção portátil.</span></div>
+          <div class="tip"><strong>🌿 Padrão vale mais que alimento isolado</strong><br><span class="muted">O NutriConecta prioriza qualidade e regularidade do conjunto alimentar, não “alimentos milagrosos”.</span></div>
+        </div>
+      </section>
+
+      <!-- CHECKIN -->
+      <section id="checkin" class="screen">
+        <div class="hero"><h1>Check-in rápido</h1><p>Leva poucos segundos. O objetivo é entender seu contexto, não fazer diagnóstico.</p></div>
+        <div class="card" style="margin-top:16px">
+          <h3>Como você está agora?</h3>
+          <div class="mood-row" id="checkinMoods">
+            <button class="mood" data-mood="Tranquilo"><span class="emoji">😌</span>Tranquilo</button>
+            <button class="mood" data-mood="Tenso"><span class="emoji">😟</span>Tenso</button>
+            <button class="mood" data-mood="Estressado"><span class="emoji">😫</span>Estressado</button>
+            <button class="mood" data-mood="Cansado"><span class="emoji">😴</span>Cansado</button>
+            <button class="mood" data-mood="Preciso me concentrar"><span class="emoji">🧠</span>Concentrar</button>
+            <button class="mood" data-mood="Vontade de doce"><span class="emoji">🍫</span>Doce</button>
+            <button class="mood" data-mood="Muita fome"><span class="emoji">🍔</span>Muita fome</button>
+            <button class="mood" data-mood="Pouco apetite"><span class="emoji">😐</span>Pouco apetite</button>
+          </div>
+          <div class="field">
+            <label>Fome</label>
+            <div class="slider-row"><span>Baixa</span><input id="hunger" type="range" min="1" max="5" value="3"><span>Alta</span></div>
+          </div>
+          <div class="field">
+            <label>Energia</label>
+            <div class="slider-row"><span>Baixa</span><input id="energy" type="range" min="1" max="5" value="2"><span>Alta</span></div>
+          </div>
+          <div class="field">
+            <label>Como foi seu sono?</label>
+            <select id="sleep"><option value="Ruim">Ruim</option><option value="Abaixo do habitual" selected>Abaixo do habitual</option><option value="Normal">Normal</option><option value="Bom">Bom</option><option value="Muito bom">Muito bom</option></select>
+          </div>
+          <div class="field">
+            <label>Algo na sua alimentação ou no seu bem-estar está fora do seu padrão?</label>
+            <select id="patternAlert">
+              <option value="none" selected>Não, nada fora do meu padrão</option>
+              <option value="lowintake">Tenho passado longos períodos ou dias comendo muito pouco</option>
+              <option value="losscontrol">Tenho episódios repetidos de comer com sensação de perda de controle</option>
+              <option value="compensation">Tenho tentado compensar o que comi com jejum, vômitos ou outras práticas</option>
+              <option value="distress">Meu sofrimento emocional está intenso e está atrapalhando minha rotina</option>
+              <option value="urgent">Estou em sofrimento intenso e sinto que posso não estar seguro(a)</option>
+            </select>
+            <div class="profile-note">Esta pergunta não gera diagnóstico. Ela serve apenas para o aplicativo reconhecer quando uma recomendação alimentar isolada não é suficiente.</div>
+          </div>
+          <div id="checkinEditBanner" class="editing-banner" style="display:none"><strong>Editando um registro existente.</strong> Altere os campos abaixo e salve para atualizar o histórico.</div>
+          <div class="edit-row"><button id="checkinSaveBtn" class="btn" onclick="saveCheckin()">Registrar check-in</button><button id="checkinCancelBtn" class="btn ghost" style="display:none" onclick="cancelCheckinEdit()">Cancelar edição</button></div>
+        </div>
+        <div id="checkinResult" class="card" style="display:none;margin-top:16px"></div>
+      </section>
+
+      <!-- EAT -->
+      <section id="eat" class="screen">
+        <div class="hero"><h1>O que posso comer agora?</h1><p>Primeiro verificamos <strong>o que é factível onde você está</strong>. Depois cruzamos tempo, orçamento, rotina e objetivo contextual com a base oficial do Ministério da Saúde/OMS e com a lógica de psiconutrição do artigo.</p></div>
+        <div class="card" style="margin-top:16px">
+          <h3>📍 Onde você está?</h3>
+          <div class="option-grid" data-group="place">
+            <button class="option selected" data-value="Faculdade">Faculdade</button><button class="option" data-value="Rua">Rua</button><button class="option" data-value="Trabalho">Trabalho</button><button class="option" data-value="Casa">Casa</button>
+          </div>
+          <h3 style="margin-top:20px">🏪 Que tipo de lugar está disponível?</h3>
+          <div class="option-grid" data-group="venue">
+            <button class="option selected" data-value="Qualquer">Qualquer</button><button class="option" data-value="Cantina">Cantina</button><button class="option" data-value="Mercado">Mercado</button><button class="option" data-value="Padaria">Padaria</button><button class="option" data-value="Lanchonete">Lanchonete</button><button class="option" data-value="Restaurante">Restaurante/self-service</button><button class="option" data-value="Conveniência">Conveniência</button><button class="option" data-value="Cafeteria">Cafeteria</button>
+          </div>
+          <div class="venue-hint">Na rua, o app prioriza itens prontos para consumo ou preparados pelo estabelecimento — não receitas que dependam de cozinha.</div>
+          <h3 style="margin-top:20px">🎯 O que você precisa agora?</h3>
+          <div class="option-grid" data-group="need">
+            <button class="option selected" data-value="Qualquer">Só quero uma boa opção</button><button class="option" data-value="Sustentação">Mais sustentação</button><button class="option" data-value="Estresse">Estou estressado(a)</button><button class="option" data-value="Doce">Vontade de doce</button><button class="option" data-value="Pouca fome">Pouca fome</button><button class="option" data-value="Noite longa">Vou ficar muitas horas fora</button><button class="option" data-value="Pós-treino">Acabei de treinar</button><button class="option" data-value="Econômico">Preciso economizar</button>
+          </div>
+          <h3 style="margin-top:20px">⏱ Quanto tempo você tem?</h3>
+          <div class="option-grid" data-group="time">
+            <button class="option" data-value="5">5 min</button><button class="option selected" data-value="15">15 min</button><button class="option" data-value="30">30 min</button><button class="option" data-value="60">Mais tempo</button>
+          </div>
+          <h3 style="margin-top:20px">🕒 Em que período do dia?</h3>
+          <div class="option-grid" data-group="period">
+            <button class="option selected" data-value="Manhã">Manhã</button><button class="option" data-value="Tarde">Tarde</button><button class="option" data-value="Noite">Noite</button><button class="option" data-value="Madrugada">Madrugada</button>
+          </div>
+          <div class="notice" style="margin-top:8px">O período ajuda a contextualizar compostos estimulantes, como cafeína, especialmente em relação ao sono.</div>
+
+          <h3 style="margin-top:20px">💰 Quanto quer gastar?</h3>
+          <div class="option-grid" data-group="budget">
+            <button class="option" data-value="10">Até R$10</button><button class="option selected" data-value="15">Até R$15</button><button class="option" data-value="20">Até R$20</button><button class="option" data-value="30">Até R$30</button><button class="option" data-value="99">Flexível</button>
+          </div>
+          <div class="official-card"><strong>Base alimentar desta busca</strong><div class="source-badges"><span class="source-badge">Ministério da Saúde</span><span class="source-badge who">OMS</span><span class="source-badge article">Artigo de Psiconutrição</span></div><div class="context-note">As diretrizes oficiais orientam o padrão alimentar geral. O artigo é usado para explicar possíveis relações entre rotina, comportamento alimentar e bem-estar — sem dizer que um alimento isolado trata ansiedade, estresse ou depressão.</div></div>
+          <div style="margin-top:18px"><button class="btn" onclick="findFoods()">Encontrar opções factíveis</button></div>
+        </div>
+        <div id="foodResults" style="margin-top:16px"></div>
+      </section>
+
+      <!-- RECO DETAIL -->
+      <section id="reco" class="screen">
+        <button class="btn ghost" onclick="go('eat')">← Voltar</button>
+        <div class="card" style="margin-top:14px">
+          <div class="reco"><div id="recoIcon" class="food-icon">🥪</div><div><h2 id="recoTitle" style="margin:0">Sanduíche de ovo + fruta</h2><div id="recoTags" class="tags"></div></div><div class="score" id="recoScore">94% compatível</div></div>
+          <div class="section-title"><h2>Por que apareceu para você?</h2></div>
+          <ul id="recoReasons" class="list"></ul>
+          <div class="callout"><strong>Importante:</strong> compatibilidade representa aderência ao contexto informado, não uma avaliação clínica nem um “índice de saúde”.</div>
+          <div class="section-title"><h2>Substituições possíveis</h2></div>
+          <div id="recoSubs" class="tags"></div>
+          <div class="section-title"><h2>Como o seu perfil influenciou esta opção?</h2></div>
+          <div id="profileInfluence" class="evidence-card"></div>
+          <div class="section-title"><h2>Base alimentar oficial</h2></div>
+          <div id="officialBasis" class="evidence-card"></div>
+          <div class="section-title"><h2>Como esta opção pode se relacionar ao bem-estar?</h2></div>
+          <div id="psychBenefit" class="evidence-card"></div>
+          <div class="section-title"><h2>🧬 Mapa neuro-nutricional desta opção</h2><span class="badge">educativo</span></div>
+          <div id="neuroBenefit" class="evidence-card"></div>
+          <div class="section-title"><h2>Dicas para aproveitar melhor esta escolha</h2></div>
+          <div id="recoTips" class="tip-grid"></div>
+          <div class="callout"><strong>Princípio científico do NutriConecta:</strong> alimento, nutriente e mecanismo biológico não equivalem automaticamente a efeito psicológico. O aplicativo mostra conexões plausíveis e evidências disponíveis, sem prometer tratamento de ansiedade, estresse ou depressão.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" onclick="feedback('Gostei')">👍 Gostei</button><button class="btn ghost" onclick="feedback('Não gostei')">👎 Não gostei</button><button class="btn secondary" onclick="go('library')">Ver biblioteca</button></div>
+        </div>
+      </section>
+
+      <!-- JOURNEY -->
+      <section id="journey" class="screen">
+        <div class="hero"><h1>Minha jornada</h1><p>Seu histórico serve para mostrar padrões e oportunidades de organização — não para atribuir diagnósticos ou causalidade.</p></div>
+        <div class="grid grid-3" style="margin-top:16px">
+          <div class="card"><div class="muted">Planejamento</div><h2>80%</h2><div class="progress"><span style="width:80%"></span></div></div>
+          <div class="card">
+            <div class="muted">Hidratação hoje</div><h2 id="journeyHydrationValue">4/6</h2><div class="progress"><span id="journeyHydrationProgress" style="width:67%"></span></div>
+            <div id="journeyHydrationMl" class="hydration-meta">1.000 mL registrados</div>
+            <div class="edit-row"><button class="mini-btn" onclick="changeHydration(-1)">−</button><button class="mini-btn" onclick="changeHydration(1)">+</button><button class="btn ghost" onclick="openHydrationEditor()">Editar</button></div>
+          </div>
+          <div class="card"><div class="muted">Check-ins salvos</div><h2 id="journeyCheckinCount">0</h2><div class="progress"><span id="journeyCheckinProgress" style="width:0%"></span></div><div class="hydration-meta">últimos 7 dias</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="section-title" style="margin-top:0"><h2>Check-ins recentes</h2><button class="btn secondary" onclick="go('checkin')">+ Novo check-in</button></div>
+          <div id="checkinHistory" class="history-list"></div>
+        </div>
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>📅 Segunda-feira</h3>
+            <div class="timeline">
+              <div class="time-item"><strong>06:30</strong><div class="muted">Acordar</div></div>
+              <div class="time-item"><strong>07:30</strong><div class="muted">Aula</div></div>
+              <div class="time-item"><strong>09:10</strong><div>🍌 Janela possível</div></div>
+              <div class="time-item"><strong>12:00</strong><div class="muted">Almoço</div></div>
+              <div class="time-item"><strong>18:00</strong><div>🥪 Janela possível</div></div>
+              <div class="time-item"><strong>19:00</strong><div class="muted">Aula</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>🧠 Insight da semana</h3>
+            <p>Terças e quintas concentraram os maiores intervalos entre refeições registradas.</p>
+            <div class="callout">Isso é uma associação observada nos seus registros. O sistema não estabelece causa nem realiza avaliação clínica.</div>
+            <div style="margin-top:14px"><button class="btn secondary" onclick="toast('Planejamento adaptativo será expandido na versão seguinte')">Planejar esses dias</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PSYCHONUTRITION MAP -->
+      <section id="psyMap" class="screen">
+        <div class="hero"><h1>Mapa Psiconutricional</h1><p>Uma leitura organizada do seu contexto: rotina, comportamento alimentar, sono, estresse percebido, sinais corporais, estimulantes e acesso a alimentos. As dimensões permanecem separadas para evitar transformar associação em diagnóstico.</p></div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="section-title" style="margin-top:0"><h2>Como o mapa deve ser lido</h2><span class="badge">não diagnóstico</span></div>
+          <div class="explain-flow">
+            <div class="explain-step"><strong>1. Você informa</strong>rotina, preferências, sono e experiências alimentares.</div>
+            <div class="explain-step"><strong>2. O sistema organiza</strong>cada informação em uma dimensão, sem somar tudo em uma “nota mental”.</div>
+            <div class="explain-step"><strong>3. O app adapta</strong>dicas, linguagem e opções alimentares ao contexto.</div>
+            <div class="explain-step"><strong>4. Segurança primeiro</strong>quando surge um relato fora do padrão, a orientação profissional pode ter prioridade.</div>
+          </div>
+        </div>
+
+        <div id="mapDomains" class="map-grid" style="margin-top:16px"></div>
+
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>🔎 Leitura integrada</h3>
+            <div id="mapInsight"></div>
+          </div>
+          <div class="card">
+            <h3>🎯 O que o NutriConecta vai priorizar</h3>
+            <div id="mapActions"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>📚 Como isso se conecta ao artigo</h3>
+          <p>O artigo trata alimentação e saúde mental como uma relação bidirecional e multifatorial. Qualidade da dieta, comer emocional, sinais de fome e saciedade, estresse, sono e mecanismos biológicos são dimensões relacionadas, mas não intercambiáveis.</p>
+          <div class="citation-box"><strong>Princípio incorporado ao protótipo:</strong> associação observacional, mecanismo biológico plausível e eficácia terapêutica são níveis diferentes de evidência. Por isso, o mapa não converte “triptofano”, “microbiota” ou “comer emocional” em diagnósticos ou promessas de tratamento.</div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>✏️ Quer melhorar o mapa?</h3>
+          <p class="muted">Atualize o perfil. As perguntas sensíveis são usadas apenas para contextualizar sugestões e segurança.</p>
+          <button class="btn" onclick="go('profile')">Revisar meu perfil</button>
+        </div>
+      </section>
+
+      <!-- NEURO-NUTRITION -->
+      <section id="neuro" class="screen">
+        <div class="hero"><h1>Neuro-nutrição</h1><p>Explore como macronutrientes, micronutrientes, aminoácidos precursores e compostos bioativos participam de vias neuroquímicas. O mapa mostra mecanismo e contexto — não promete efeito psicológico de um alimento isolado.</p></div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="section-title" style="margin-top:0"><h2>Princípio de leitura</h2><span class="badge">mecanismo ≠ tratamento</span></div>
+          <div class="explain-flow">
+            <div class="explain-step"><strong>1. Alimento</strong>fornece energia, aminoácidos, vitaminas, minerais e/ou bioativos.</div>
+            <div class="explain-step"><strong>2. Nutriente</strong>pode atuar como precursor, cofator, substrato ou modulador.</div>
+            <div class="explain-step"><strong>3. Via neural</strong>usa esses componentes dentro de um sistema metabolicamente regulado.</div>
+            <div class="explain-step"><strong>4. Resultado clínico</strong>não pode ser inferido apenas pela presença do nutriente.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="section-title" style="margin-top:0"><h2>📊 Composição quantitativa</h2><span class="badge">TACO • por 100 g</span></div>
+          <p class="muted">Consulte alimentos-base com valores quantitativos e ajuste uma porção demonstrativa. A V7.2 calcula a porção a partir dos valores por 100 g publicados na TACO. Preparações compostas só recebem números quando os ingredientes e quantidades foram explicitamente mapeados.</p>
+          <div class="quant-toolbar">
+            <div><label for="quantFoodSelect">Alimento-base</label><select id="quantFoodSelect" onchange="quantSelectChanged()"></select></div>
+            <div><label for="quantGrams">Porção (g)</label><input id="quantGrams" type="number" min="10" max="500" step="5" value="100" oninput="renderQuantExplorer()"></div>
+            <div class="quant-action"><button class="btn secondary" onclick="renderQuantExplorer()">Calcular</button></div>
+          </div>
+          <div id="quantOutput" style="margin-top:12px"></div>
+        </div>
+
+        <div class="section-title"><h2>Principais vias</h2><span class="muted">toque em um alimento abaixo para ver seu mapa</span></div>
+        <div id="neuroPathways" class="neuro-grid"></div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>🔎 Explorar alimentos do banco</h3>
+          <p class="muted">Digite café, sardinha, ovo, aveia, banana, feijão, iogurte, castanhas etc.</p>
+          <div class="neuro-search"><input id="neuroSearch" placeholder="Buscar alimento ou preparação..." oninput="renderNeuroExplorer()"><button class="btn secondary" onclick="document.getElementById('neuroSearch').value='';renderNeuroExplorer()">Limpar</button></div>
+          <div id="neuroFoodList" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>🔗 Fontes estruturantes da V6</h3>
+          <p class="notice">A V7.2 separa fonte de composição, diretriz alimentar e evidência mecanística e acrescenta uma camada quantitativa rastreável. Isso evita usar uma tabela de nutrientes como se ela provasse benefício psicológico.</p>
+          <ul class="list">
+            <li><strong>TACO — NEPA/UNICAMP:</strong> fonte quantitativa primária desta versão. Valores são apresentados por 100 g de parte comestível e reproduzidos com citação da fonte. <a href="https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf" target="_blank" rel="noopener">Abrir TACO</a></li>
+            <li><strong>IBGE — POF:</strong> segunda camada planejada para ampliar nutrientes, modos de preparo e preparações consumidas no Brasil. <a href="https://www.ibge.gov.br/estatisticas/sociais/saude/24786-pof-2017-2018.html" target="_blank" rel="noopener">Abrir IBGE</a></li>
+            <li><strong>Ministério da Saúde:</strong> Guia Alimentar para a População Brasileira. <a href="https://bvsms.saude.gov.br/bvs/publicacoes/guia_alimentar_populacao_brasileira_2ed_atualizada.pdf" target="_blank" rel="noopener">Abrir guia</a></li>
+            <li><strong>OMS:</strong> princípios de dieta saudável, variedade, frutas, vegetais, leguminosas, castanhas e grãos integrais. <a href="https://www.who.int/health-topics/healthy-diet" target="_blank" rel="noopener">Abrir OMS</a></li>
+            <li><strong>Artigo de psiconutrição:</strong> usado para limites interpretativos, comportamento alimentar e mecanismos discutidos na revisão.</li>
+            <li><strong>Cafeína:</strong> mecanismo de antagonismo de receptores de adenosina A1/A2A tratado como conteúdo complementar ao artigo, com base em revisões farmacológicas.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>📚 Níveis de interpretação usados pelo NutriConecta</h3>
+          <div class="evidence-legend"><div class="legend-item">🟢 <strong>Bioquímica consolidada:</strong> papel como precursor/cofator é conhecido.</div><div class="legend-item">🟡 <strong>Mecanismo plausível:</strong> relação com via neural existe, mas não prevê benefício psicológico individual.</div><div class="legend-item">🔵 <strong>Contexto clínico/comportamental:</strong> efeito depende de população, dose, padrão alimentar e estudo.</div><div class="legend-item">⚠️ <strong>Cautela:</strong> excesso, sensibilidade, interação ou horário podem mudar o efeito.</div></div>
+        </div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section id="library" class="screen">
+        <div class="hero"><h1>Mente & Alimentação</h1><p>Conteúdo educativo para traduzir evidências sobre alimentação, comportamento, rotina acadêmica e bem-estar.</p></div>
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card library-card"><div class="library-icon">🌿</div><div><h3>Base alimentar oficial</h3><p class="muted">MS + OMS • como o banco foi construído</p><button class="btn ghost" onclick="openArticle('oficial')">Ler</button></div></div>
+          <div class="card library-card"><div class="library-icon">😴</div><div><h3>Sono e comportamento alimentar</h3><p class="muted">3 min • hábitos e escolhas alimentares</p><button class="btn ghost" onclick="openArticle('sono')">Ler</button></div></div>
+          <div class="card library-card"><div class="library-icon">☕</div><div><h3>Cafeína e sensação de ansiedade</h3><p class="muted">4 min • sensibilidade, dose e horário</p><button class="btn ghost" onclick="openArticle('cafeina')">Ler</button></div></div>
+          <div class="card library-card"><div class="library-icon">🍫</div><div><h3>Alimentação emocional</h3><p class="muted">5 min • emoções e comportamento alimentar</p><button class="btn ghost" onclick="openArticle('emocional')">Ler</button></div></div>
+          <div class="card library-card"><div class="library-icon">📚</div><div><h3>Semana de provas</h3><p class="muted">4 min • organização, hidratação e praticidade</p><button class="btn ghost" onclick="openArticle('provas')">Ler</button></div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>🌿 Base oficial do banco de alimentos</h3><p>As opções alimentares do MVP V7.2 foram organizadas a partir das diretrizes do <strong>Guia Alimentar para a População Brasileira</strong> e das recomendações de alimentação saudável da <strong>Organização Mundial da Saúde</strong>. Elas priorizam variedade, alimentos in natura ou minimamente processados, frutas e hortaliças, leguminosas, castanhas/sementes e grãos, além de refeições feitas na hora quando o estudante está fora de casa.</p><div class="source-badges"><span class="source-badge">MS • Guia Alimentar</span><span class="source-badge">MS • Linhas de Cuidado</span><span class="source-badge who">OMS • Healthy diet</span></div><p class="notice"><strong>Importante:</strong> essas fontes dão sustentação à qualidade da alimentação em geral. A conexão com psiconutrição é apresentada separadamente, com as limitações do artigo.</p></div>
+        <div id="articleArea" class="card article" style="display:none;margin-top:16px"></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="profile" class="screen">
+        <div class="hero"><h1>Meu perfil</h1><p>Quanto melhor o contexto, mais úteis podem ser as sugestões. Nenhuma resposta é usada para diagnosticar você.</p></div>
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card"><h3>👤 Contexto acadêmico</h3>
+            <div class="field"><label>Nome ou apelido <span class="muted">(opcional)</span></label><input id="pName" placeholder="Como prefere ser chamado(a)?"></div>
+            <div class="field"><label>Curso <span class="muted">(opcional)</span></label><input id="pCourse" placeholder="Ex.: Engenharia, Psicologia..."></div>
+            <div class="field"><label>Turno predominante</label><select id="pShift"><option selected>Selecione</option><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Integral</option></select></div>
+            <div class="field"><label>Tempo médio de deslocamento</label><select id="pCommute"><option selected>Selecione</option><option>Até 15 min</option><option>15–45 min</option><option>45–90 min</option><option>Mais de 90 min</option></select></div>
+          </div>
+          <div class="card"><h3>🏠 Estrutura e acesso a alimentos</h3>
+            <div class="field"><label>Na maior parte do dia tenho acesso a</label><select id="pStructure"><option>Geladeira + micro-ondas</option><option selected>Micro-ondas</option><option>Geladeira</option><option>Sem estrutura de preparo</option></select></div>
+            <div class="field"><label>Costumo</label><select id="pFoodAccess"><option>Levar comida de casa</option><option selected>Alternar entre levar e comprar</option><option>Comprar na faculdade/trabalho</option></select></div>
+            <div class="field"><label>Faixa de orçamento diário para lanches</label><select id="pBudget"><option>Até R$10</option><option selected>R$10–20</option><option>R$20–30</option><option>Flexível</option></select></div>
+          </div>
+          <div class="card"><h3>🍽️ Padrão alimentar percebido</h3>
+            <div class="field"><label>Com que frequência fica muitas horas sem comer?</label><select id="pLongGaps"><option selected>Raramente</option><option>Alguns dias na semana</option><option>Quase todos os dias</option></select></div>
+            <div class="field"><label>Vontade intensa de doce em momentos de estresse</label><select id="pSweetCraving"><option selected>Raramente</option><option>Às vezes</option><option>Frequentemente</option></select></div>
+            <div class="field"><label>Comer em resposta a emoções</label><select id="pEmotionalEating"><option selected>Raramente</option><option>Às vezes</option><option>Frequentemente</option></select></div>
+            <p class="profile-note">Essas respostas servem para personalizar educação e observação de padrões. Comer emocional não é, por si só, um diagnóstico.</p>
+          </div>
+          <div class="card"><h3>😴 Sono, energia e estimulantes</h3>
+            <div class="field"><label>Sono médio</label><select id="pSleep"><option>Menos de 5 h</option><option>5–7 h</option><option selected>7–9 h</option><option>Mais de 9 h</option></select></div>
+            <div class="field"><label>Café/energéticos por dia</label><select id="pCaffeine"><option>Não consumo</option><option selected>1–2 porções</option><option>3–4 porções</option><option>5 ou mais</option></select></div>
+            <div class="field"><label>Atividade física</label><select id="pActivity"><option>Não pratico</option><option selected>1–3x/semana</option><option>4–6x/semana</option><option>Diariamente</option></select></div>
+          </div>
+          <div class="card"><h3>🥗 Preferências e segurança alimentar</h3>
+            <div class="tags"><span class="pill">banana</span><span class="pill">ovo</span><span class="pill">aveia</span><span class="pill">iogurte</span></div>
+            <p class="muted">Prefere evitar: peixe</p><p class="muted">Alergias/intolerâncias: nenhuma cadastrada</p>
+            <div class="field"><label>Há dificuldade frequente para ter alimento suficiente?</label><select id="pFoodInsecurity"><option selected>Não</option><option>Às vezes</option><option>Frequentemente</option><option>Prefiro não responder</option></select></div>
+            <button class="btn secondary" onclick="toast('Perfil alimentar atualizado na demonstração')">Editar preferências</button>
+          </div>
+          <div class="card"><h3>🧠 Bem-estar percebido</h3>
+            <div class="field"><label>Nas últimas semanas, estresse tem atrapalhado sua rotina?</label><select id="pStressImpact"><option selected>Quase nunca</option><option>Alguns dias</option><option>Muitos dias</option></select></div>
+            <div class="field"><label>Você gostaria de receber mais dicas sobre</label><div class="check-stack">
+              <label class="check-item"><input type="checkbox" checked> Sono e alimentação</label>
+              <label class="check-item"><input type="checkbox" checked> Estresse e comer emocional</label>
+              <label class="check-item"><input type="checkbox"> Alimentação intuitiva</label>
+              <label class="check-item"><input type="checkbox"> Atenção plena ao comer</label>
+            </div></div>
+            <p class="profile-note">Questões de saúde mental são tratadas como contexto autorrelatado, não como diagnóstico.</p>
+          </div>
+
+          <div class="card"><h3>🫶 Fome, saciedade e atenção ao comer</h3>
+            <div class="field"><label>Percebo com facilidade quando a fome começa</label><select id="pHungerAwareness"><option selected>Na maior parte das vezes</option><option>Às vezes</option><option>Tenho bastante dificuldade</option><option>Prefiro não responder</option></select></div>
+            <div class="field"><label>Percebo quando estou confortavelmente satisfeito(a)</label><select id="pSatietyAwareness"><option selected>Na maior parte das vezes</option><option>Às vezes</option><option>Tenho bastante dificuldade</option><option>Prefiro não responder</option></select></div>
+            <div class="field"><label>Costumo comer muito distraído(a) por telas ou estudo</label><select id="pDistracted"><option>Raramente</option><option selected>Às vezes</option><option>Frequentemente</option></select></div>
+            <p class="profile-note">Estas perguntas são inspiradas nos temas de alimentação intuitiva e atenção plena discutidos no artigo, mas não constituem uma escala psicométrica nem substituem instrumentos validados.</p>
+          </div>
+          <div class="card"><h3>💭 Relação com a comida — opcional</h3>
+            <div class="sensitive"><strong>Perguntas sensíveis</strong><span class="muted">Você pode escolher “prefiro não responder”. O objetivo é reconhecer quando dicas automáticas podem ser insuficientes.</span></div>
+            <div class="field"><label>Sinto culpa ou sofrimento intenso depois de comer</label><select id="pGuilt"><option selected>Raramente</option><option>Às vezes</option><option>Frequentemente</option><option>Prefiro não responder</option></select></div>
+            <div class="field"><label>Tenho episódios em que sinto perda de controle ao comer</label><select id="pLossControl"><option selected>Não</option><option>Às vezes</option><option>Frequentemente</option><option>Prefiro não responder</option></select></div>
+            <div class="field"><label>Uso jejum, vômitos ou outras práticas para compensar o que comi</label><select id="pCompensation"><option selected>Não</option><option>Às vezes</option><option>Frequentemente</option><option>Prefiro não responder</option></select></div>
+          </div>
+          <div class="card"><h3>🎯 Objetivos</h3><ul class="list"><li>Organizar refeições</li><li>Encontrar opções econômicas</li><li>Melhorar alimentação em semanas de prova</li><li>Perceber melhor fome, saciedade e gatilhos emocionais</li></ul><button class="btn secondary" onclick="saveProfile()">Salvar perfil e atualizar mapa</button></div>
+          <div class="card"><h3>🤝 Apoio profissional</h3><p class="notice">Se seus registros mostrarem sofrimento intenso, perda de controle frequente ao comer, restrição importante, práticas compensatórias ou prejuízo relevante à rotina, o NutriConecta interrompe a lógica de “dica alimentar” e orienta procurar um profissional qualificado.</p><button class="btn ghost" onclick="openSafety()">Ver como funciona o encaminhamento</button></div>
+          <div class="card"><h3>🔒 Privacidade</h3><p class="notice">Dados sobre bem-estar, comportamento alimentar e saúde exigem proteção reforçada. No produto final, perguntas sensíveis devem ser opcionais quando possível e acompanhadas de finalidade clara, consentimento aplicável e possibilidade de exclusão.</p></div>
+        </div>
+      </section>
+
+      <!-- TESTER FEEDBACK -->
+      <section id="testerFeedback" class="screen">
+        <div class="hero"><h1>🧪 Avaliação do protótipo</h1><p>Conte como foi usar o NutriConecta. O feedback desta versão fica somente no seu navegador até você exportá-lo.</p></div>
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>Progresso do teste</h3>
+            <div id="feedbackChecklist" class="test-checklist"></div>
+            <p class="notice">Não existe resposta certa. Você pode avaliar mesmo sem completar todas as etapas.</p>
+          </div>
+          <div class="card">
+            <h3>Impressão geral</h3>
+            <div class="field"><label>Facilidade de uso</label><select id="fbEase"><option value="">Selecione</option><option value="1">1 — Muito difícil</option><option value="2">2</option><option value="3">3 — Regular</option><option value="4">4</option><option value="5">5 — Muito fácil</option></select></div>
+            <div class="field"><label>Utilidade das sugestões</label><select id="fbUseful"><option value="">Selecione</option><option value="1">1 — Pouco útil</option><option value="2">2</option><option value="3">3 — Regular</option><option value="4">4</option><option value="5">5 — Muito útil</option></select></div>
+            <div class="field"><label>Clareza das explicações científicas</label><select id="fbScience"><option value="">Selecione</option><option value="1">1 — Confusas</option><option value="2">2</option><option value="3">3 — Regulares</option><option value="4">4</option><option value="5">5 — Muito claras</option></select></div>
+            <div class="field"><label>Confiança para usar como apoio educativo</label><select id="fbTrust"><option value="">Selecione</option><option value="1">1 — Muito baixa</option><option value="2">2</option><option value="3">3 — Regular</option><option value="4">4</option><option value="5">5 — Muito alta</option></select></div>
+          </div>
+          <div class="card">
+            <h3>O que funcionou?</h3>
+            <div class="field"><label>O que você mais gostou?</label><textarea id="fbLiked" rows="5" placeholder="Ex.: recomendações, check-in, hidratação, explicações..."></textarea></div>
+            <div class="field"><label>O que ficou confuso ou difícil?</label><textarea id="fbConfusing" rows="5" placeholder="Conte onde você travou ou precisou pensar demais."></textarea></div>
+          </div>
+          <div class="card">
+            <h3>O que deveríamos melhorar?</h3>
+            <div class="field"><label>Sentiu falta de alguma opção de alimento ou função?</label><textarea id="fbMissing" rows="4" placeholder="Descreva o que você esperava encontrar."></textarea></div>
+            <div class="field"><label>Alguma recomendação pareceu inviável para sua rotina?</label><textarea id="fbUnrealistic" rows="4" placeholder="Ex.: alimento difícil de encontrar, caro, demora para preparar..."></textarea></div>
+            <label class="check-item"><input id="fbWouldUse" type="checkbox"> Eu usaria o NutriConecta novamente.</label>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Enviar feedback ao pesquisador</h3>
+          <p class="notice">Este protótipo não envia dados pela internet. Salve sua avaliação e exporte um arquivo de texto para encaminhar ao responsável pelo teste.</p>
+          <div class="edit-row"><button class="btn" onclick="saveTesterFeedback()">Salvar avaliação</button><button class="btn secondary" onclick="downloadTesterFeedback()">Baixar feedback (.txt)</button><button class="btn ghost" onclick="copyTesterFeedback()">Copiar feedback</button></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<button class="btn tester-fab" onclick="go('testerFeedback');renderTestChecklist()">💬 Feedback</button>
+
+<nav class="bottom-nav">
+  <button class="active" data-target="home" onclick="go('home',this)"><span>🏠</span>Início</button>
+  <button data-target="eat" onclick="go('eat',this)"><span>🍽️</span>Comer</button>
+  <button data-target="checkin" onclick="go('checkin',this)"><span>➕</span>Check-in</button>
+  <button data-target="journey" onclick="go('journey',this)"><span>📊</span>Jornada</button>
+  <button data-target="neuro" onclick="go('neuro',this);renderNeuroExplorer()"><span>🧬</span>Neuro</button>
+  <button data-target="profile" onclick="go('profile',this)"><span>👤</span>Perfil</button>
+</nav>
+
+<div id="modal" class="modal" onclick="if(event.target.id==='modal')closeModal()"><div class="modal-card"><div id="modalContent"></div><div style="margin-top:16px;text-align:right"><button class="btn" onclick="closeModal()">Fechar</button></div></div></div>
+<div id="toast" class="toast"></div>
+
+<div id="testerWelcome" class="modal tester-welcome">
+  <div class="modal-card tester-welcome-card">
+    <div class="brand" style="margin-bottom:12px"><div class="logo">🌿</div><div>NutriConecta <span class="badge">Boas-vindas</span></div></div>
+    <h2 style="margin:6px 0 8px">Obrigado por testar o NutriConecta</h2>
+    <p class="muted">Este é um protótipo acadêmico para avaliar navegação, clareza, utilidade e viabilidade das sugestões. Ele <strong>não realiza diagnóstico ou prescrição clínica</strong>.</p>
+    <div class="safe-card"><strong>🔒 Privacidade desta versão</strong><br><span class="notice">Os dados digitados ficam somente no navegador deste dispositivo. Nada é enviado automaticamente para o pesquisador. Você pode apagar tudo a qualquer momento.</span></div>
+    <div class="field"><label>Nome ou apelido <span class="muted">(opcional)</span></label><input id="testerName" placeholder="Ex.: Ana"></div>
+    <label class="check-item"><input id="testerAge18" type="checkbox"> Confirmo que tenho 18 anos ou mais.</label>
+    <label class="check-item"><input id="testerUnderstand" type="checkbox"> Entendo que esta é uma versão experimental e que não substitui atendimento profissional.</label>
+    <p class="notice">Use apenas informações que você se sinta confortável em registrar. Se estiver em sofrimento intenso ou em situação de risco, procure apoio humano e um serviço de saúde; não use este protótipo como recurso de urgência.</p>
+    <div class="edit-row"><button class="btn" onclick="startExternalTest()">Começar teste</button></div>
+  </div>
+</div>
+
+<!-- Ajuste o caminho abaixo para o seu arquivo JavaScript -->
+<script src="scripts/script.js"></script>
+</body>
+</html>
