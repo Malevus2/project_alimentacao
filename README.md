@@ -1,4 +1,4 @@
-# project_alimenta-o
+# project_alimentação
 # 🌿 NutriConecta
 
 Protótipo web acadêmico que conecta **alimentação, rotina, comportamento e educação em psiconutrição** para apoiar escolhas alimentares factíveis no cotidiano de estudantes.
