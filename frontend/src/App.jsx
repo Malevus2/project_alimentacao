@@ -15,7 +15,7 @@ import Reco from "./components/reco";
 
 function App() {
   const [activeScreen, setActiveScreen] = useState("home");
-  const [selectedFood, setSelectedFood] = useState(null);
+  const [selectedFood, setSelectedFood] = useState(null); // Estado do alimento selecionado
 
   const navigation = [
     { id: "home", label: "🏠 Início" },
@@ -27,19 +27,22 @@ function App() {
     { id: "library", label: "🧠 Psiconutrição" },
     { id: "profile", label: "👤 Perfil" },
     { id: "feedback", label: "💬 Feedback" },
-    { id: "reco", label: "🔍 Detalhes da Opção" }
+    { id: "reco", label: "🔍 Detalhes da Opção" },
   ];
 
+  // Navegação entre telas
   const go = (screen) => {
     setActiveScreen(screen);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Função acionada ao selecionar um alimento
   const handleSelectFood = (food) => {
     setSelectedFood(food);
     go("reco");
   };
 
+  // Renderização das telas
   const renderScreen = () => {
     const props = { go };
 
@@ -69,6 +72,7 @@ function App() {
     }
   };
 
+  // Guia de utilização
   const openTestGuide = () => {
     alert(
       "Bem-vindo ao NutriConecta!\n\n" +
@@ -81,6 +85,7 @@ function App() {
     );
   };
 
+  // Apagar dados armazenados
   const resetDemo = () => {
     const confirmReset = window.confirm(
       "Tem certeza de que deseja apagar todos os dados salvos do NutriConecta?"
@@ -93,55 +98,98 @@ function App() {
     }
   };
 
+  // Itens exibidos na navegação inferior
   const bottomNavigation = navigation.filter((item) =>
-    ["home", "eat", "checkin", "journey", "neuro", "profile"].includes(item.id)
+    ["home", "eat", "checkin", "journey", "neuro", "profile"].includes(
+      item.id
+    )
   );
 
   return (
     <div className="app-shell">
+
+      {/* CABEÇALHO */}
       <header className="topbar">
+
         <div className="brand">
           <div className="logo">🌿</div>
+
           <div>
             NutriConecta
             <span className="badge">Aplicativo Web</span>
           </div>
         </div>
+
         <div className="top-actions">
-          <button type="button" className="btn secondary" onClick={openTestGuide}>
+
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={openTestGuide}
+          >
             Como usar
           </button>
-          <button type="button" className="btn ghost" onClick={resetDemo}>
+
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={resetDemo}
+          >
             Apagar meus dados
           </button>
+
         </div>
+
       </header>
 
+      {/* ESTRUTURA PRINCIPAL */}
       <div className="layout">
+
+        {/* MENU LATERAL */}
         <aside className="sidebar">
+
           {navigation.map((item) => (
+
             <button
               type="button"
               key={item.id}
-              className={`nav-btn ${activeScreen === item.id ? "active" : ""}`}
+              className={`nav-btn ${
+                activeScreen === item.id ? "active" : ""
+              }`}
               onClick={() => go(item.id)}
             >
               {item.label}
             </button>
+
           ))}
+
           <div className="nav-sep" />
+
           <small>
             <strong>Protótipo funcional.</strong>
+
             <br />
-            Seus registros ficam neste navegador. As sugestões são educativas e não substituem acompanhamento profissional.
+
+            Seus registros ficam neste navegador.
+
+            As sugestões são educativas e não substituem
+            acompanhamento profissional.
           </small>
+
         </aside>
 
-        <main className="main">{renderScreen()}</main>
+        {/* CONTEÚDO PRINCIPAL (Atualização para o commit) */}
+        <main className="main">
+          {renderScreen()}
+        </main>
+
       </div>
 
+      {/* MENU INFERIOR */}
       <nav className="bottom-nav">
+
         {bottomNavigation.map((item) => (
+
           <button
             type="button"
             key={item.id}
@@ -149,10 +197,15 @@ function App() {
             onClick={() => go(item.id)}
           >
             <span>{item.label.split(" ")[0]}</span>
+
             {item.label.substring(item.label.indexOf(" ") + 1)}
+
           </button>
+
         ))}
+
       </nav>
+
     </div>
   );
 }
