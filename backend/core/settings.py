@@ -10,7 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +23,29 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-_*k7pra+hbo9teb7zr27%cibg9$ic_p69)fiyc5bp7@*q0lcga'
+# Desligado por padrão; em desenvolvimento, defina DJANGO_DEBUG=1.
+DEBUG = os.environ.get('DJANGO_DEBUG', '').lower() in ('1', 'true')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# A chave nunca fica no código. Em desenvolvimento, uma chave temporária é
+# gerada a cada execução; fora dele, DJANGO_SECRET_KEY é obrigatória.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            'Defina DJANGO_SECRET_KEY (ou DJANGO_DEBUG=1 em desenvolvimento).'
+        )
+    SECRET_KEY = get_random_secret_key()
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+    if host.strip()
+]
+
+# Em produção, cookies só trafegam por HTTPS.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = not DEBUG
 
 
 # Application definition
