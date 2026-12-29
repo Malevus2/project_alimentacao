@@ -5,6 +5,8 @@ Protótipo web acadêmico que conecta **alimentação, rotina, comportamento e e
 
 > ⚠️ **Aviso:** o NutriConecta é um protótipo educativo. Ele **não realiza diagnóstico, prescrição ou tratamento** e não substitui o acompanhamento de nutricionista, psicólogo ou médico.
 
+> 🧪 **Versão de demonstração:** este repositório é uma versão de teste para portfólio; a versão completa é mantida em outro local. Aqui, parte das funcionalidades é apenas ilustrativa e nada do que é digitado fica salvo.
+
 ---
 
 ## 📋 Sobre o projeto
@@ -15,6 +17,8 @@ Princípio central: **associação observacional, mecanismo biológico plausíve
 
 ## ✨ Funcionalidades
 
+Conceito do projeto. Nesta demonstração, histórico, perfil, mapa e exportação de feedback são ilustrativos.
+
 - **🍽️ O que comer?** — filtra opções por local (faculdade, rua, trabalho, casa), tipo de estabelecimento, necessidade, tempo, período do dia e orçamento.
 - **➕ Check-in** — registro rápido de humor, fome, energia e sono, com histórico editável e exclusão de registros.
 - **💧 Hidratação** — contador diário com meta e volume por porção configuráveis.
@@ -22,28 +26,50 @@ Princípio central: **associação observacional, mecanismo biológico plausíve
 - **🧭 Mapa psiconutricional** — organiza informações autorrelatadas em dimensões separadas (rotina, sono, comer emocional, fome e saciedade, estresse, cafeína, acesso a alimentos e relação com a comida), sem gerar nota ou diagnóstico.
 - **🧬 Neuro-nutrição** — explora vias neuroquímicas (precursores, cofatores e compostos bioativos) e composição quantitativa por 100 g, com porção ajustável.
 - **🧠 Biblioteca de psiconutrição** — conteúdos educativos com referências.
-- **🤝 Protocolo de segurança** — quando o relato sugere que uma dica alimentar é insuficiente (por exemplo, práticas compensatórias ou sofrimento intenso), o app suspende as recomendações automáticas e orienta buscar apoio profissional.
+- **🤝 Protocolo de segurança** — quando o relato sugere que uma dica alimentar é insuficiente (por exemplo, práticas compensatórias ou sofrimento intenso), o check-in orienta buscar apoio profissional e mostra os contatos do CVV (188) e do SAMU (192).
 - **💬 Feedback** — formulário de avaliação do protótipo, com exportação em `.txt`.
 
 ## 🗂️ Estrutura do projeto
 
 ```
-nutriconecta/
-├── index.html        # Estrutura das telas
-├── css/
-│   └── style.css     # Estilos
-├── scripts/
-│   └── script.js        # Lógica, banco de alimentos e camada quantitativa
+project_alimentacao/
+├── backend/              # Django (estrutura inicial, ainda sem API)
+│   ├── core/             # Configurações e rotas
+│   ├── foods/            # App de alimentos (ainda sem modelos)
+│   ├── .env.example      # Variáveis de ambiente usadas
+│   └── requirements.txt
+├── frontend/             # React + Vite
+│   └── src/
+│       ├── components/   # Telas
+│       └── Data/         # Banco de alimentos demonstrativo
 └── README.md
 ```
 
+## ▶️ Como executar
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Backend (opcional, o frontend ainda não o utiliza; requer Python 3.12 ou superior):
+
+```bash
+cd backend
+pip install -r requirements.txt
+export DJANGO_DEBUG=1   # no PowerShell: $env:DJANGO_DEBUG=1
+python manage.py migrate
+python manage.py runserver
+```
+
+Fora do desenvolvimento, defina `DJANGO_SECRET_KEY` e `DJANGO_ALLOWED_HOSTS` e deixe `DJANGO_DEBUG` desligado.
 
 ## 🔒 Privacidade
 
-- Os dados digitados (perfil, check-ins, hidratação e feedback) ficam **somente no navegador**, via `localStorage`.
-- Nada é enviado automaticamente para servidores.
-- O botão **"Apagar meus dados"** remove tudo o que foi salvo.
-- O feedback só sai do navegador se o participante exportar ou copiar o texto manualmente.
+- Nesta demonstração, os dados digitados **não são salvos nem enviados** a servidores: eles se perdem ao trocar de tela ou recarregar a página.
 - Para uso fora de um contexto de teste, dados sobre bem-estar e comportamento alimentar exigem proteção reforçada, finalidade clara, consentimento aplicável e possibilidade de exclusão.
 
 ## 📚 Fontes de dados
@@ -60,9 +86,9 @@ Alimentos sem composição verificável na TACO aparecem como **qualitativos**; 
 
 ## 🛠️ Tecnologias
 
-- HTML5
+- React e Vite
 - CSS3
-- JavaScript (ES6+), sem frameworks ou bibliotecas
+- Python, Django e Django REST Framework (estrutura inicial)
 
 ## 🧭 Limitações conhecidas
 

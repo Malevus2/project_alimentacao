@@ -6,7 +6,8 @@ function Checkin({ go }) {
   const [energy, setEnergy] = useState("2");
   const [sleep, setSleep] = useState("Abaixo do habitual");
   const [patternAlert, setPatternAlert] = useState("none");
-  const [saved, setSaved] = useState(false);
+  const needsSupport = patternAlert !== "none";
+  const isUrgent = patternAlert === "urgent";
 
   const moodsList = [
     { label: "Tranquilo", emoji: "😌" },
@@ -20,11 +21,9 @@ function Checkin({ go }) {
   ];
 
   const handleSave = () => {
-    // Aqui você pode salvar no localStorage se quiser manter o histórico
-    const checkinData = { mood: selectedMood, hunger, energy, sleep, patternAlert, date: new Date().toISOString() };
-    console.log("Check-in salvo:", checkinData);
-    setSaved(true);
-    alert("Check-in registrado com sucesso!");
+    // Versão de demonstração: nenhum dado é armazenado.
+    // Não registre estas respostas no console: são dados sensíveis.
+    alert("Check-in concluído! Esta é uma demonstração: suas respostas não foram salvas.");
   };
 
   return (
@@ -114,11 +113,36 @@ function Checkin({ go }) {
           <div className="profile-note">Esta pergunta não gera diagnóstico. Ela serve apenas para o aplicativo reconhecer quando uma recomendação alimentar isolada não é suficiente.</div>
         </div>
 
-        <div className="edit-row">
-          <button id="checkinSaveBtn" className="btn" onClick={handleSave}>
-            Registrar check-in
-          </button>
+        <div role="alert">
+          {needsSupport && (
+            <div className="alert-card">
+              <h3>{isUrgent ? "Procure ajuda agora" : "Você não precisa lidar com isso sozinho(a)"}</h3>
+              {isUrgent ? (
+                <p>
+                  Se há risco imediato, ligue para o <a href="tel:192"><strong>SAMU (192)</strong></a> ou
+                  vá ao pronto-socorro mais próximo. Se puder, fique perto de alguém em quem confia.
+                </p>
+              ) : (
+                <p>
+                  O que você relatou merece mais do que uma dica alimentar. Procure um médico, psicólogo
+                  ou nutricionista, ou a Unidade Básica de Saúde (UBS) mais próxima.
+                </p>
+              )}
+              <p>
+                Para conversar, o <a href="tel:188"><strong>CVV (188)</strong></a> oferece apoio emocional
+                gratuito e sigiloso, 24 horas por dia.
+              </p>
+            </div>
+          )}
         </div>
+
+        {!needsSupport && (
+          <div className="edit-row">
+            <button id="checkinSaveBtn" className="btn" onClick={handleSave}>
+              Registrar check-in
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

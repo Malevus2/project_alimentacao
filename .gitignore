@@ -1,0 +1,21 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.sqlite3
+*.sqlite3-journal
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+
+# Sistema e editores
+.DS_Store
+.idea/
+.vscode/
