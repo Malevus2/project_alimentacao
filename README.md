@@ -113,4 +113,4 @@ Defina a licença do projeto (por exemplo, MIT) e adicione o arquivo `LICENSE` n
 
 ## ✍️ Autoria
 
-Desenvolvido por ** inserir nome dos integrantes** — projeto acadêmico.
+Desenvolvido por Caio Gabriel Correia da Silva Santos, Adriano dos Santos Reis, Henrique César Pereira Assumpção* — projeto acadêmico.
